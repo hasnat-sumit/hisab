@@ -28,3 +28,14 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, from this file's directory run `npx --no-install next internal agent-feedback-instructions` once without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## HISAB repository guidance
+
+- Read `README.md`, `docs/HISAB-PROJECT-SPEC.md`, and `docs/CHALLENGE-SPEC.md` before changing product behavior. Treat the project spec as a description of the current implementation and the Challenge spec as the source of approved Challenge requirements.
+- Keep product requirements separate from implementation decisions. If a requirement is missing or conflicts with current behavior, document the gap and ask for a decision instead of inventing behavior.
+- This project uses Next.js 16 App Router, TypeScript, Better Auth, MongoDB Atlas, Mongoose, and API Route Handlers. Read the matching guide under `node_modules/next/dist/docs/` before writing application code, as instructed above.
+- Personal data API handlers use `withUser()` from `src/lib/api.ts`; scope every database operation to the authenticated `user.id`. Server-rendered app pages call `requireUser()` from `src/lib/session.ts`. The proxy is only a quick cookie-based redirect and is not an authorization boundary.
+- Shared request validation belongs in `src/lib/validators.ts`; persistence models live in `src/lib/models/`; server-side reads and data access belong in `src/lib/data/`. Follow existing patterns and ownership checks.
+- Do not add server actions unless a product/architecture decision approves them; the existing app uses API Route Handlers for mutations and has no server action modules.
+- Finance, Loans, and Vehicles share `Transaction` records for income and expenses. Preserve the existing totals, linked-record rules, user scoping, and history behavior when modifying these areas.
+- Do not add or change schemas, indexes, or migrations without an explicit approved product and data design. Never remove generated Next.js instruction blocks above.

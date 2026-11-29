@@ -112,6 +112,17 @@ The **Loans** page tracks money you lend and money you borrow, with partial repa
 - **Write off** a loan you will not get back: the unpaid part becomes an expense that day, in the "Written-off loan" category, so every expense total includes it. Undo the write-off from the loan to remove that expense. It can only be changed from the Loans page.
 - The **"Loan received"** income category still exists for older records. Move those to the Loans page by hand, then delete them from Expenses, so the money is not counted twice.
 
+### Challenges
+
+The **Challenges** page tracks personal goals of any kind (fitness, reading, study, habits) for as long as you like. They never touch your money totals.
+
+- A challenge has one or more **activities**, each tracked its own way: a **daily target** (30 push-ups a day), **done or not** (no sugar), or a **total target** (1,000 pages). Each runs every day or on chosen weekdays.
+- A challenge ends on a date, after a number of days, or never. Past its end date it counts as completed. You can also complete or abandon it at any time.
+- Record any day from the start until today. An empty box leaves the day **unrecorded**, which is different from a recorded 0 or "not done".
+- Percentages are **not capped**: 40 against a target of 30 shows 133%. Targets are locked once progress is recorded, so earlier days keep their percentages. Restart the challenge to change a target.
+- Done-or-not activities show a **completion rate** (done ÷ recorded days) and **recording coverage** (recorded ÷ scheduled days).
+- Completed and abandoned challenges keep a **summary** of each activity. **Delete daily history** removes the day-by-day records for good and keeps the summary. **Restart** begins a new, linked attempt and leaves the old one in your history.
+
 ### Vehicles and your history
 
 A vehicle with expense records cannot be deleted, because those records are part of your financial history. Archive it instead: it leaves your lists, but its expenses still count in your totals, and you can restore it at any time. A vehicle with no records can be deleted.

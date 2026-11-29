@@ -134,3 +134,8 @@ export function errorResponse(error: unknown): Response {
     { status: 500 },
   );
 }
+
+/** A field error, shown under that field of the form. */
+export function fieldError(field: string, message: string): ApiError {
+  return new ApiError(422, message, { [field]: message });
+}

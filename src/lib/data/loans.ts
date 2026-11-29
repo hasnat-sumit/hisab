@@ -66,10 +66,7 @@ export async function saveLoan(loan: LoanDocument): Promise<void> {
   }
 }
 
-/** A field error, shown under that field of the form. */
-export function fieldError(field: string, message: string): ApiError {
-  return new ApiError(422, message, { [field]: message });
-}
+export { fieldError } from "../api";
 
 /** Every loan, lent and borrowed, newest first, read once per request. */
 export const getLoans = cache(async (userId: string): Promise<LoanDTO[]> => {

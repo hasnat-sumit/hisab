@@ -1,6 +1,6 @@
 "use client";
 
-import { Bike, HandCoins, Home, UserRound, WalletCards } from "lucide-react";
+import { Bike, HandCoins, Home, Trophy, UserRound, WalletCards } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: "/expenses", label: "Expenses", icon: WalletCards, module: "finance" },
   { href: "/bike", label: "Vehicles", icon: Bike, module: "vehicles" },
   { href: "/loans", label: "Loans", icon: HandCoins, module: "loans" },
+  { href: "/challenges", label: "Challenges", icon: Trophy, module: "challenges" },
   { href: "/profile", label: "Profile", icon: UserRound },
 ] as const;
 
@@ -21,6 +22,7 @@ const BOTTOM_COLUMNS: Record<number, string> = {
   3: "grid-cols-3",
   4: "grid-cols-4",
   5: "grid-cols-5",
+  6: "grid-cols-6",
 };
 
 export function AppNav({ modules }: { modules: ModuleSettings }) {
@@ -36,7 +38,7 @@ export function AppNav({ modules }: { modules: ModuleSettings }) {
         className="fixed top-19 left-5 z-40 hidden w-50 flex-col gap-1 md:flex"
       >
         {items.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href;
+          const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <Link
               key={href}
@@ -66,14 +68,16 @@ export function AppNav({ modules }: { modules: ModuleSettings }) {
         )}
       >
         {items.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href;
+          const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <Link
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors select-none active:bg-muted",
+                "flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-0.5 font-medium transition-colors select-none active:bg-muted",
+                // Six tabs only fit a narrow phone with slightly smaller labels.
+                items.length > 5 ? "text-[11px]" : "text-xs",
                 active ? "text-primary" : "text-muted-foreground",
               )}
             >

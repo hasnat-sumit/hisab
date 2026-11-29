@@ -10,6 +10,7 @@ import { MileageBadge } from "@/components/bike/mileage-badge";
 import { CategoryBreakdown } from "@/components/category-breakdown";
 import { EmptyState } from "@/components/empty-state";
 import { AnalyticsLoader } from "@/components/home/analytics-loader";
+import { ChallengesSummary } from "@/components/home/challenges-summary";
 import { SavingsByYear } from "@/components/home/savings-by-year";
 import { MonthSwitcher } from "@/components/month-switcher";
 import { PageHeader } from "@/components/page-header";
@@ -19,6 +20,7 @@ import { AddTransactionButton } from "@/components/transactions/add-transaction-
 import { Card } from "@/components/ui/card";
 import { categoryOptions } from "@/lib/constants";
 import { getBikes, getVehicleExpenses } from "@/lib/data/bikes";
+import { getChallenges } from "@/lib/data/challenges";
 import { getLoans } from "@/lib/data/loans";
 import { getSettings } from "@/lib/data/settings";
 import { getFinanceRows } from "@/lib/data/transactions";
@@ -55,12 +57,13 @@ async function HomeContent({
   const user = await requireUser();
   const month = resolveMonth((await searchParams).month);
 
-  const [{ modules, hiddenCategories }, rows, bikes, records, loans] = await Promise.all([
+  const [{ modules, hiddenCategories }, rows, bikes, records, loans, challenges] = await Promise.all([
     getSettings(user.id),
     getFinanceRows(user.id),
     getBikes(user.id),
     getVehicleExpenses(user.id),
     getLoans(user.id),
+    getChallenges(user.id),
   ]);
   const vehicles = bikes.filter((bike) => !bike.archived);
   // Money in hand: money lent is out of it until repaid, borrowed money is in it.
@@ -164,6 +167,8 @@ async function HomeContent({
           ))}
         </section>
       )}
+
+      {modules.challenges && <ChallengesSummary list={challenges} />}
 
       {!modules.finance && vehicles.length === 0 && (
         <Card>

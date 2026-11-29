@@ -74,6 +74,23 @@ export function formatShortMonth(month: string): string {
   }).format(monthRange(month).start);
 }
 
+/** The calendar day `days` after (or before, if negative) the given one. */
+export function addDays(isoDate: string, days: number): string {
+  const date = toDate(isoDate);
+  date.setUTCDate(date.getUTCDate() + days);
+  return toISODate(date);
+}
+
+/** Days from one calendar day to another: 0 for the same day. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((toDate(to).getTime() - toDate(from).getTime()) / 86_400_000);
+}
+
+/** 0 for Sunday to 6 for Saturday. */
+export function weekdayOf(isoDate: string): number {
+  return toDate(isoDate).getUTCDay();
+}
+
 export function formatDate(isoDate: string): string {
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",

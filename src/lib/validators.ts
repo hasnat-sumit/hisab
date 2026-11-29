@@ -4,14 +4,16 @@ import {
   DOCUMENT_TYPE_VALUES,
   isLinkedCategory,
   LOAN_DIRECTIONS,
+  MAX_CHALLENGE_ACTIVITIES,
   MODULE_KEYS,
   normalizeVehicleExpenseType,
   THEME_VALUES,
+  TRACKING_TYPES,
   TRANSACTION_TYPES,
   VEHICLE_CATEGORY,
   VEHICLE_TYPE_VALUES,
 } from "./constants";
-import { isValidISODate } from "./dates";
+import { addDays, isValidISODate } from "./dates";
 import { resolveFuelAmounts } from "./mileage";
 
 // Shared by the browser forms and the API routes, so the rules cannot drift.
@@ -185,6 +187,132 @@ export const fuelEntrySchema = z
     }
     return { ...data, ...amounts };
   });
+
+const challengeActivitySchema = z
+  .object({
+    /** Set when editing, so the activity keeps its records. */
+    id: objectIdField.optional(),
+    name: z
+      .string({ error: "Name the activity." })
+      .trim()
+      .min(1, "Name the activity.")
+      .max(60, "Keep the name under 60 characters."),
+    trackingType: z.enum(TRACKING_TYPES, { error: "Choose how to track it." }),
+    unit: optionalText(30),
+    target: optionalNumberField,
+    weekdays: z
+      .array(z.number().int().min(0).max(6), { error: "Pick at least one day." })
+      .min(1, "Pick at least one day.")
+      .transform((days) => [...new Set(days)].sort((a, b) => a - b)),
+  })
+  .transform((activity, context) => {
+    if (activity.trackingType === "completionBased") {
+      // Done or not has no number to measure, so no target or unit.
+      return { ...activity, target: undefined, unit: undefined };
+    }
+    if (activity.target === undefined || activity.target <= 0) {
+      context.addIssue({
+        code: "custom",
+        path: ["target"],
+        message: "Enter a target above zero.",
+      });
+      return z.NEVER;
+    }
+    if (activity.target > 1_000_000_000) {
+      context.addIssue({ code: "custom", path: ["target"], message: "That target is too large." });
+      return z.NEVER;
+    }
+    return { ...activity, target: Math.round(activity.target * 100) / 100 };
+  });
+
+export const CHALLENGE_END_MODES = ["date", "days", "none"] as const;
+
+export const challengeSchema = z
+  .object({
+    name: z
+      .string({ error: "Name the challenge." })
+      .trim()
+      .min(1, "Name the challenge.")
+      .max(60, "Keep the name under 60 characters."),
+    description: optionalText(300),
+    category: z
+      .string({ error: "Enter a category." })
+      .trim()
+      .min(1, "Enter a category.")
+      .max(40, "Keep the category under 40 characters."),
+    startDate: dateField,
+    /** An end date, a number of days from the start, or no end at all. */
+    endMode: z.enum(CHALLENGE_END_MODES).default("date"),
+    endDate: z
+      .union([z.literal(""), dateField])
+      .optional()
+      .transform((value) => value || undefined),
+    days: optionalNumberField,
+    activities: z
+      .array(challengeActivitySchema)
+      .min(1, "Add at least one activity.")
+      .max(MAX_CHALLENGE_ACTIVITIES, `Add at most ${MAX_CHALLENGE_ACTIVITIES} activities.`),
+    /** The finished challenge this one tries again. */
+    restartOf: objectIdField.optional(),
+  })
+  .transform((data, context) => {
+    let endDate: string | undefined;
+    if (data.endMode === "date") {
+      if (!data.endDate) {
+        context.addIssue({ code: "custom", path: ["endDate"], message: "Pick an end date." });
+        return z.NEVER;
+      }
+      endDate = data.endDate;
+    } else if (data.endMode === "days") {
+      const days = data.days;
+      if (days === undefined || !Number.isInteger(days) || days < 1 || days > 3650) {
+        context.addIssue({
+          code: "custom",
+          path: ["days"],
+          message: "Enter a whole number of days, from 1 to 3650.",
+        });
+        return z.NEVER;
+      }
+      endDate = addDays(data.startDate, days - 1);
+    }
+    if (endDate && endDate < data.startDate) {
+      context.addIssue({
+        code: "custom",
+        path: [data.endMode === "days" ? "days" : "endDate"],
+        message: "The end must be on or after the start date.",
+      });
+      return z.NEVER;
+    }
+    // Sent again as it is, this passes the same checks.
+    return {
+      ...data,
+      endMode: endDate ? ("date" as const) : ("none" as const),
+      endDate,
+      days: undefined,
+    };
+  });
+
+export const challengeStatusSchema = z.object({
+  status: z.enum(["completed", "abandoned"]),
+});
+
+/** One day's records, one per activity. An empty value clears that record. */
+export const challengeProgressSchema = z.object({
+  date: dateField,
+  entries: z
+    .array(
+      z.object({
+        activityId: objectIdField,
+        value: optionalNumberField
+          .refine((n) => n === undefined || n >= 0, "Cannot be negative.")
+          .refine((n) => n === undefined || n <= 1_000_000_000, "That number is too large.")
+          .transform((n) => (n === undefined ? undefined : Math.round(n * 100) / 100)),
+        completed: z.boolean().nullable().optional(),
+      }),
+    )
+    .min(1)
+    .max(MAX_CHALLENGE_ACTIVITIES),
+});
 
 export const settingsSchema = z.object({
   theme: z.enum(THEME_VALUES).optional(),

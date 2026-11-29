@@ -28,6 +28,7 @@ const userSettingsSchema = new Schema<UserSettingsDoc>(
       vehicles: { type: Boolean },
       analytics: { type: Boolean },
       loans: { type: Boolean },
+      challenges: { type: Boolean },
     },
     hiddenCategories: {
       expense: { type: [String], default: undefined },

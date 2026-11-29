@@ -67,7 +67,13 @@ export type LoanDirection = (typeof LOAN_DIRECTIONS)[number];
 export const THEME_VALUES = ["system", "light", "dark"] as const;
 export type ThemePreference = (typeof THEME_VALUES)[number];
 
-export const MODULE_KEYS = ["finance", "vehicles", "analytics", "loans"] as const;
+export const MODULE_KEYS = [
+  "finance",
+  "vehicles",
+  "analytics",
+  "loans",
+  "challenges",
+] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 export type ModuleSettings = Record<ModuleKey, boolean>;
 
@@ -76,7 +82,42 @@ export const DEFAULT_MODULES: ModuleSettings = {
   vehicles: true,
   analytics: true,
   loans: true,
+  challenges: true,
 };
+
+/**
+ * How one activity of a challenge is measured: a number against a daily
+ * target, done or not done each day, or a running total against one target.
+ */
+export const TRACKING_TYPES = ["dailyNumerical", "completionBased", "cumulative"] as const;
+export type TrackingType = (typeof TRACKING_TYPES)[number];
+
+export const TRACKING_TYPE_LABELS: Record<TrackingType, string> = {
+  dailyNumerical: "Daily target",
+  completionBased: "Done or not",
+  cumulative: "Total target",
+};
+
+export const CHALLENGE_STATUSES = ["active", "completed", "abandoned"] as const;
+export type ChallengeStatus = (typeof CHALLENGE_STATUSES)[number];
+
+/** Days of the week as numbers, Sunday first, matching Date.getUTCDay(). */
+export const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+export const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
+
+/** Offered while typing a category; any other name can be typed. */
+export const CHALLENGE_CATEGORY_SUGGESTIONS = [
+  "Fitness",
+  "Health",
+  "Study",
+  "Reading",
+  "Language",
+  "Personal",
+  "Finance",
+  "Productivity",
+];
+
+export const MAX_CHALLENGE_ACTIVITIES = 10;
 
 export const DOCUMENT_TYPES = [
   { value: "driving-licence", label: "Driving licence" },

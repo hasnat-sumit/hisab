@@ -28,6 +28,11 @@ const MODULES: { key: ModuleKey; label: string; description: string }[] = [
     label: "Loans",
     description: "Money you lend and borrow, and what has been paid back.",
   },
+  {
+    key: "challenges",
+    label: "Challenges",
+    description: "Personal goals you track day by day, such as fitness or reading.",
+  },
 ];
 
 export function ModuleSettingsForm({ modules }: { modules: ModuleSettings }) {
