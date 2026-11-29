@@ -122,7 +122,7 @@ async function ChallengeContent({ params }: { params: PageProps<"/challenges/[id
           const activity = challenge.activities.find((a) => a.id === activityTotals.activityId);
           return (
             <Card key={activityTotals.activityId} className="gap-4 p-4">
-              <ActivityProgress totals={activityTotals} />
+              <ActivityProgress totals={activityTotals} showName={totals.length > 1} />
               {activity && !challenge.historyDeleted && (
                 <ActivityChartLoader
                   activity={activity}

@@ -15,7 +15,7 @@ import {
   scheduledDates,
 } from "./challenges";
 import type { ChallengeActivityDTO, ChallengeProgressDTO } from "./types";
-import { challengeProgressSchema, challengeSchema } from "./validators";
+import { challengeFormSchema, challengeProgressSchema, challengeSchema } from "./validators";
 
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 
@@ -235,4 +235,23 @@ test("an empty value clears a record, while 0 is kept", () => {
   });
   assert.equal(parsed.entries[0].value, undefined);
   assert.equal(parsed.entries[1].value, 0);
+});
+
+test("the popup takes a daily target and unit, and works out the end the same way", () => {
+  const form = challengeFormSchema.parse({
+    name: "Push-ups",
+    category: "Fitness",
+    startDate: "2026-11-29",
+    endMode: "days",
+    days: "30",
+    target: "30",
+    unit: "push-ups",
+  });
+  assert.equal(form.endDate, "2026-12-28");
+  assert.equal(form.target, 30);
+  assert.equal(
+    challengeFormSchema.safeParse({ ...form, endMode: "date", target: "0" }).success,
+    false,
+    "a zero target is refused",
+  );
 });

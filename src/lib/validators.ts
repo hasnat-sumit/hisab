@@ -227,27 +227,77 @@ const challengeActivitySchema = z
 
 export const CHALLENGE_END_MODES = ["date", "days", "none"] as const;
 
+/** Fields shared by the API and the simple form a challenge is made with. */
+const challengeBaseFields = {
+  name: z
+    .string({ error: "Name the challenge." })
+    .trim()
+    .min(1, "Name the challenge.")
+    .max(60, "Keep the name under 60 characters."),
+  category: z
+    .string({ error: "Enter a category." })
+    .trim()
+    .min(1, "Enter a category.")
+    .max(40, "Keep the category under 40 characters."),
+  startDate: dateField,
+  /** An end date, a number of days from the start, or no end at all. */
+  endMode: z.enum(CHALLENGE_END_MODES).default("date"),
+  endDate: z
+    .union([z.literal(""), dateField])
+    .optional()
+    .transform((value) => value || undefined),
+  days: optionalNumberField,
+};
+
+type EndFields = {
+  startDate: string;
+  endMode: (typeof CHALLENGE_END_MODES)[number];
+  endDate?: string;
+  days?: number;
+};
+
+/** Turns "end date / number of days / no end" into one optional end date. */
+function resolveChallengeEnd<T extends EndFields>(data: T, context: z.RefinementCtx) {
+  let endDate: string | undefined;
+  if (data.endMode === "date") {
+    if (!data.endDate) {
+      context.addIssue({ code: "custom", path: ["endDate"], message: "Pick an end date." });
+      return z.NEVER;
+    }
+    endDate = data.endDate;
+  } else if (data.endMode === "days") {
+    const days = data.days;
+    if (days === undefined || !Number.isInteger(days) || days < 1 || days > 3650) {
+      context.addIssue({
+        code: "custom",
+        path: ["days"],
+        message: "Enter a whole number of days, from 1 to 3650.",
+      });
+      return z.NEVER;
+    }
+    endDate = addDays(data.startDate, days - 1);
+  }
+  if (endDate && endDate < data.startDate) {
+    context.addIssue({
+      code: "custom",
+      path: [data.endMode === "days" ? "days" : "endDate"],
+      message: "The end must be on or after the start date.",
+    });
+    return z.NEVER;
+  }
+  // Sent again as it is, this passes the same checks.
+  return {
+    ...data,
+    endMode: endDate ? ("date" as const) : ("none" as const),
+    endDate,
+    days: undefined,
+  };
+}
+
 export const challengeSchema = z
   .object({
-    name: z
-      .string({ error: "Name the challenge." })
-      .trim()
-      .min(1, "Name the challenge.")
-      .max(60, "Keep the name under 60 characters."),
+    ...challengeBaseFields,
     description: optionalText(300),
-    category: z
-      .string({ error: "Enter a category." })
-      .trim()
-      .min(1, "Enter a category.")
-      .max(40, "Keep the category under 40 characters."),
-    startDate: dateField,
-    /** An end date, a number of days from the start, or no end at all. */
-    endMode: z.enum(CHALLENGE_END_MODES).default("date"),
-    endDate: z
-      .union([z.literal(""), dateField])
-      .optional()
-      .transform((value) => value || undefined),
-    days: optionalNumberField,
     activities: z
       .array(challengeActivitySchema)
       .min(1, "Add at least one activity.")
@@ -255,42 +305,22 @@ export const challengeSchema = z
     /** The finished challenge this one tries again. */
     restartOf: objectIdField.optional(),
   })
-  .transform((data, context) => {
-    let endDate: string | undefined;
-    if (data.endMode === "date") {
-      if (!data.endDate) {
-        context.addIssue({ code: "custom", path: ["endDate"], message: "Pick an end date." });
-        return z.NEVER;
-      }
-      endDate = data.endDate;
-    } else if (data.endMode === "days") {
-      const days = data.days;
-      if (days === undefined || !Number.isInteger(days) || days < 1 || days > 3650) {
-        context.addIssue({
-          code: "custom",
-          path: ["days"],
-          message: "Enter a whole number of days, from 1 to 3650.",
-        });
-        return z.NEVER;
-      }
-      endDate = addDays(data.startDate, days - 1);
-    }
-    if (endDate && endDate < data.startDate) {
-      context.addIssue({
-        code: "custom",
-        path: [data.endMode === "days" ? "days" : "endDate"],
-        message: "The end must be on or after the start date.",
-      });
-      return z.NEVER;
-    }
-    // Sent again as it is, this passes the same checks.
-    return {
-      ...data,
-      endMode: endDate ? ("date" as const) : ("none" as const),
-      endDate,
-      days: undefined,
-    };
-  });
+  .transform(resolveChallengeEnd);
+
+/**
+ * The popup: one daily target and its unit. The target is optional here only
+ * because it cannot change once progress is recorded; the form requires it otherwise.
+ */
+export const challengeFormSchema = z
+  .object({
+    ...challengeBaseFields,
+    target: optionalNumberField
+      .refine((n) => n === undefined || n > 0, "Enter a target above zero.")
+      .refine((n) => n === undefined || n <= 1_000_000_000, "That target is too large.")
+      .transform((n) => (n === undefined ? undefined : Math.round(n * 100) / 100)),
+    unit: optionalText(30),
+  })
+  .transform(resolveChallengeEnd);
 
 export const challengeStatusSchema = z.object({
   status: z.enum(["completed", "abandoned"]),

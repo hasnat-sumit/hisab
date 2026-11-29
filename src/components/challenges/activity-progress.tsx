@@ -59,7 +59,14 @@ export function totalsText(totals: ActivityTotalsDTO): { main: string; detail: s
 }
 
 /** One activity's name, result and a bar. Over 100% is shown, never capped. */
-export function ActivityProgress({ totals }: { totals: ActivityTotalsDTO }) {
+export function ActivityProgress({
+  totals,
+  showName = true,
+}: {
+  totals: ActivityTotalsDTO;
+  /** Off when the challenge has one activity, which shares its name. */
+  showName?: boolean;
+}) {
   const percent = headlinePercent(totals);
   const bar = Math.min(100, Math.max(0, percent ?? 0));
   const over = percent !== null && percent > 100 && totals.trackingType !== "completionBased";
@@ -69,7 +76,14 @@ export function ActivityProgress({ totals }: { totals: ActivityTotalsDTO }) {
   return (
     <div className="grid gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="min-w-0 text-sm font-medium wrap-anywhere">{totals.name}</p>
+        <p
+          className={cn(
+            "min-w-0 text-sm wrap-anywhere",
+            showName ? "font-medium" : "text-muted-foreground",
+          )}
+        >
+          {showName ? totals.name : "Progress"}
+        </p>
         <p className="shrink-0 text-sm font-semibold tabular-nums">
           {formatPercent(percent)}
           {percent !== null && (

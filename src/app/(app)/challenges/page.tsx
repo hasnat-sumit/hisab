@@ -64,7 +64,11 @@ function ChallengeItem({
         </div>
         <div className="grid gap-3">
           {totals.map((activity) => (
-            <ActivityProgress key={activity.activityId} totals={activity} />
+            <ActivityProgress
+              key={activity.activityId}
+              totals={activity}
+              showName={totals.length > 1}
+            />
           ))}
         </div>
       </Link>

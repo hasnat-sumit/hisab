@@ -116,7 +116,8 @@ The **Loans** page tracks money you lend and money you borrow, with partial repa
 
 The **Challenges** page tracks personal goals of any kind (fitness, reading, study, habits) for as long as you like. They never touch your money totals.
 
-- A challenge has one or more **activities**, each tracked its own way: a **daily target** (30 push-ups a day), **done or not** (no sugar), or a **total target** (1,000 pages). Each runs every day or on chosen weekdays.
+- A new challenge is kept simple: a name, a category, a **target per day** with its unit (30 push-ups), and how long it runs. It counts every day.
+- The data model also supports several activities per challenge, done-or-not and total targets, and chosen weekdays. The pages show these, but the popup doesn't create them.
 - A challenge ends on a date, after a number of days, or never. Past its end date it counts as completed. You can also complete or abandon it at any time.
 - Record any day from the start until today. An empty box leaves the day **unrecorded**, which is different from a recorded 0 or "not done".
 - Percentages are **not capped**: 40 against a target of 30 shows 133%. Targets are locked once progress is recorded, so earlier days keep their percentages. Restart the challenge to change a target.

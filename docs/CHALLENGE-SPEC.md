@@ -370,6 +370,7 @@ The product owner answered the open questions below, and the module was built to
 | 17 | Notifications/offline | None; records need the network like the rest of HISAB. |
 | 18 | Sharing | Private to the owner. |
 | 19 | Summary dates | The summary keeps the planned end date and the actual `endedOn` date. |
+| 20 | Creation popup (2026-11-29) | Minimal by product owner request: name, category, target per day, unit, start date and length. No description, no activity list, no done-or-not option. It creates one every-day `dailyNumerical` activity named after the challenge. Edit and restart use the same popup. Existing descriptions and multi-activity challenges are kept unchanged when edited. The API and data model still accept the full shape. |
 
 ### Where it lives
 
