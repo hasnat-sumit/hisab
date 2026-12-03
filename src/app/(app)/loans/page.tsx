@@ -4,8 +4,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { EmptyState } from "@/components/empty-state";
-import { AddLoanButton } from "@/components/loans/add-loan-button";
-import { LoanCard } from "@/components/loans/loan-card";
+import { AddLoanButton } from "@/components/challenges/loans/add-loan-button";
+import { LoanCard } from "@/components/challenges/loans/loan-card";
 import { ModuleOff } from "@/components/module-off";
 import { PageHeader } from "@/components/page-header";
 import { PageSkeleton } from "@/components/page-skeleton";

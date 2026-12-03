@@ -46,6 +46,12 @@ Once deployed over HTTPS, open the site on your phone and add it to your home sc
 
 It still needs an internet connection, because your data lives in the database.
 
+### Android app (Capacitor)
+
+This repository also contains a Capacitor Android shell that opens the live
+site in a native app. See [docs/ANDROID-APK.md](./docs/ANDROID-APK.md) for the
+Android Studio requirements, build commands, signing steps, and limitations.
+
 ### Useful commands
 
 | Command | Purpose |

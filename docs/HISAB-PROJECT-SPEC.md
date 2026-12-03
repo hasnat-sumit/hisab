@@ -27,6 +27,7 @@ The README also documents email/password authentication, optional Google sign-in
 - **Database:** MongoDB Atlas accessed by Mongoose for HISAB models and the MongoDB Node driver for Better Auth's adapter.
 - **Files:** Vercel Blob for private production document storage; `.data` is used locally.
 - **Deployment configuration:** Vercel, with `vercel.json` selecting Mumbai (`bom1`) to match the documented Atlas region.
+- **Android shell:** Capacitor 9 wraps the deployed site in a native Android app. It loads the live Next.js app and does not bundle the server. See [ANDROID-APK.md](./ANDROID-APK.md).
 - **Next.js configuration:** cache components, partial prefetching, React Compiler, offline support, and agent feedback are enabled in `next.config.ts`.
 
 The route groups under `src/app` separate public/auth pages from the authenticated app shell. Most app pages are async Server Components. They load server data in `src/lib/data`, and pass serializable DTOs to interactive client components. A service worker provides offline shell behavior, but the README says financial records still require the network.

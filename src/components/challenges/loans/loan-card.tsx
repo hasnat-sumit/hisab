@@ -5,8 +5,8 @@ import { useState } from "react";
 
 import { ConfirmAction } from "@/components/confirm-action";
 import { ConfirmDelete } from "@/components/confirm-delete";
-import { LoanDialog } from "@/components/loans/loan-dialog";
-import { RepaymentDialog } from "@/components/loans/repayment-dialog";
+import { LoanDialog } from "@/components/challenges/loans/loan-dialog";
+import { RepaymentDialog } from "@/components/challenges/loans/repayment-dialog";
 import { Button } from "@/components/ui/button";
 import { formatDate, today } from "@/lib/dates";
 import { formatTaka } from "@/lib/format";

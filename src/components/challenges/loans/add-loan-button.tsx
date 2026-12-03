@@ -3,7 +3,7 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
-import { LoanDialog } from "@/components/loans/loan-dialog";
+import { LoanDialog } from "@/components/challenges/loans/loan-dialog";
 import { Button } from "@/components/ui/button";
 import type { LoanDirection } from "@/lib/constants";
 
